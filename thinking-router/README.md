@@ -16,6 +16,9 @@ matters, less wasted generation on trivia.
   heuristic) and calls `pi.setThinkingLevel(...)` before the turn runs.
 - Levels: `off` (trivial), `low` (short factual), `medium` (code / reasoning /
   longer asks). It never forces `high`/`xhigh` — those stay a deliberate user choice.
+  On models without a `medium` tier (`thinkingLevelMap.medium === null`, such as Qwen4
+  `off/low/high/xhigh`), coding/reasoning turns stay on `low` so pi doesn't clamp
+  `medium` up to `high`.
 - **Respects you:** once you set a level manually with `/thinking`, auto-routing
   backs off for the session. pi's `thinking_level_select` event does not say who made
   the change, so any change to a level other than the one the router last set counts
@@ -35,5 +38,6 @@ never suppresses a level you set yourself.
 node --experimental-strip-types thinking-router/test.mjs
 ```
 
-14 assertions: the routing heuristic across trivial/factual/code/reasoning/long
-inputs, and the hooks including the manual-pin backoff and the non-user-input guard.
+21 assertions: the routing heuristic across trivial/factual/code/reasoning/long
+inputs (including `medium: null` / Qwen4 models staying on `low`), and the hooks
+including the manual-pin backoff, sync echo guard, and non-user-input guard.
