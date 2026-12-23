@@ -19,10 +19,13 @@ matters, less wasted generation on trivia.
   On models without a `medium` tier (`thinkingLevelMap.medium === null`, such as Qwen4
   `off/low/high/xhigh`), coding/reasoning turns stay on `low` so pi doesn't clamp
   `medium` up to `high`.
+- "continue", "go", "next" and the like keep the current level: they say nothing about
+  how hard the ongoing work is.
 - **Respects you:** once you set a level manually with `/thinking`, auto-routing
-  backs off for the session. pi's `thinking_level_select` event does not say who made
-  the change, so any change to a level other than the one the router last set counts
-  as yours (a model switch that clamps the level counts too).
+  backs off for the session, also when you do it before the first message. pi's
+  `thinking_level_select` event does not say who made the change, so any change to a
+  level other than the one the router last set counts as yours, except one that comes
+  with a model switch.
 - Only routes typed input (`interactive`/`rpc` sources); text injected by other
   extensions (`extension`) is left alone.
 
@@ -38,6 +41,6 @@ never suppresses a level you set yourself.
 node --experimental-strip-types thinking-router/test.mjs
 ```
 
-21 assertions: the routing heuristic across trivial/factual/code/reasoning/long
+30 assertions: the routing heuristic across trivial/factual/code/reasoning/long
 inputs (including `medium: null` / Qwen4 models staying on `low`), and the hooks
-including the manual-pin backoff, sync echo guard, and non-user-input guard.
+including the manual-pin backoff, "continue", model switches, sync echo guard, and non-user-input guard.
